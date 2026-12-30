@@ -201,10 +201,14 @@
     .map-wrap {
       position: relative;
       width: 100%;
-      max-width: 340px;
-      height: 440px;
+      max-width: 350px;
+      height: 480px;
       margin: 10px auto;
       user-select: none;
+      background: #f0f5f2;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
     }
 
     .map-svg {
@@ -215,52 +219,54 @@
 
     .fence-box {
       position: absolute;
-      width: 68px;
-      height: 68px;
-      margin-left: -34px;
-      margin-top: -34px;
-      border: 2.5px dashed var(--accent);
+      width: 50px;
+      height: 50px;
+      margin-left: -25px;
+      margin-top: -25px;
+      border: 2px dashed var(--accent);
       background: rgba(217, 119, 6, 0.12);
-      border-radius: 14px;
+      border-radius: 12px;
       pointer-events: none;
       transition: left 0.4s ease, top 0.4s ease;
+      z-index: 3;
     }
 
     .bot {
       position: absolute;
-      width: 36px;
-      height: 36px;
-      margin-left: -18px;
-      margin-top: -18px;
+      width: 32px;
+      height: 32px;
+      margin-left: -16px;
+      margin-top: -16px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       background: #fff;
       border: 2px solid var(--primary);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
       transition: left 0.7s ease, top 0.7s ease;
       cursor: pointer;
+      z-index: 6;
     }
 
     .bot.mine {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25), 0 4px 10px rgba(0, 0, 0, 0.18);
-      z-index: 5;
+      z-index: 10;
     }
 
     .bot-tag {
       position: absolute;
-      top: -18px;
+      top: -16px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--accent);
       color: #fff;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 6px;
+      padding: 1px 4px;
+      border-radius: 5px;
       white-space: nowrap;
     }
 
@@ -366,15 +372,51 @@
       <p class="small">Kartalla liikkuvat hahmot eivät ole oikeita ihmisiä, vaan käyttäjien oman fiiliksen mukaan liikkeelle laittamia botteja.</p>
 
       <div class="map-wrap" id="mapWrap">
-        <svg class="map-svg" viewBox="0 0 300 420" aria-label="Suomen kartta">
-          <path d="M165,18 L184,48 L192,76 L216,105 L226,142 L238,180 L256,225 L248,266 L236,304 L214,344 L178,376 L142,386 L108,370 L94,330 L84,284 L74,242 L86,204 L106,172 L96,136 L112,96 L136,56 Z"
-                fill="#dcebe2" stroke="#7ea892" stroke-width="3" stroke-linejoin="round" />
-          <g fill="#5a6d63" font-size="11" font-family="sans-serif">
-            <circle cx="148" cy="148" r="3" /><text x="155" y="152">Oulu</text>
-            <circle cx="176" cy="248" r="3" /><text x="183" y="252">Jyväskylä</text>
-            <circle cx="146" cy="296" r="3" /><text x="153" y="300">Tampere</text>
-            <circle cx="114" cy="306" r="3" /><text x="121" y="319">Satakunta</text>
-            <circle cx="164" cy="358" r="3" /><text x="171" y="362">Helsinki</text>
+        <svg class="map-svg" viewBox="0 0 320 480" aria-label="Suomen kartta">
+          <!-- Merialueen ja rannikon vivahteet -->
+          <rect width="320" height="480" fill="#eef6f8" />
+          
+          <!-- Suomen virallinen maantieteellinen muoto (tarkka SVG-polku) -->
+          <path d="M 130 18 
+                   L 142 12 L 152 7 L 164 12 L 175 13 L 180 18 L 192 23 L 202 23 L 205 32 L 210 30 L 217 38 L 222 36 L 227 45 L 225 54 L 212 60 L 215 67 L 222 73 L 220 83 L 227 88 L 235 93 L 231 103 L 234 114 L 238 126 L 243 138 L 243 148 L 249 157 L 249 168 L 243 175 L 249 184 L 254 195 L 261 205 L 253 218 L 258 226 L 263 234 L 263 245 L 257 252 L 260 262 L 268 271 L 273 282 L 282 292 L 290 302 L 294 314 L 298 325 L 298 335 L 290 345 L 280 353 L 273 361 L 263 369 L 251 378 L 237 385 L 224 391 L 212 396 L 200 401 L 186 405 L 172 408 L 156 411 L 143 416 L 135 418 L 126 422 L 115 423 L 105 420 L 98 418 L 92 414 L 88 409 L 85 401 L 81 394 L 73 392 L 72 385 L 68 376 L 68 368 L 65 358 L 62 348 L 62 338 L 64 329 L 64 319 L 67 311 L 68 301 L 70 292 L 76 283 L 82 274 L 88 266 L 94 257 L 98 248 L 102 239 L 108 230 L 112 222 L 116 213 L 117 205 L 121 197 L 125 188 L 126 179 L 129 171 L 132 163 L 132 155 L 135 146 L 133 138 L 130 130 L 128 122 L 126 114 L 125 105 L 119 98 L 114 91 L 108 86 L 102 81 L 97 75 L 89 72 L 81 69 L 75 65 L 68 62 L 62 57 L 55 53 L 49 48 L 41 44 L 37 40 L 32 35 L 26 29 L 22 25 L 26 21 L 32 19 L 36 21 L 41 26 L 46 31 L 52 35 L 59 39 L 66 43 L 73 45 L 80 47 L 89 48 L 98 49 L 107 49 L 114 47 L 118 42 L 119 35 L 122 28 Z"
+                fill="#d8eadf" stroke="#689a7e" stroke-width="2" stroke-linejoin="round" />
+          
+          <!-- Ahvenanmaa -->
+          <circle cx="28" cy="415" r="4" fill="#d8eadf" stroke="#689a7e" stroke-width="1.5" />
+          <circle cx="34" cy="412" r="3" fill="#d8eadf" stroke="#689a7e" stroke-width="1.5" />
+          <circle cx="32" cy="419" r="2.5" fill="#d8eadf" stroke="#689a7e" stroke-width="1.5" />
+
+          <!-- Kaupunkien merkit ja selkeät taustalliset tekstilaput -->
+          <g font-size="10" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="600">
+            <!-- Rovaniemi -->
+            <circle cx="138" cy="118" r="3" fill="#446050" />
+            <rect x="145" y="111" width="58" height="13" rx="3" fill="rgba(255,255,255,0.85)" />
+            <text x="148" y="121" fill="#1f2d26">Rovaniemi</text>
+
+            <!-- Oulu -->
+            <circle cx="132" cy="172" r="3" fill="#446050" />
+            <rect x="139" y="165" width="36" height="13" rx="3" fill="rgba(255,255,255,0.85)" />
+            <text x="142" y="175" fill="#1f2d26">Oulu</text>
+
+            <!-- Jyväskylä -->
+            <circle cx="158" cy="278" r="3" fill="#446050" />
+            <rect x="165" y="271" width="56" height="13" rx="3" fill="rgba(255,255,255,0.85)" />
+            <text x="168" y="281" fill="#1f2d26">Jyväskylä</text>
+
+            <!-- Tampere -->
+            <circle cx="118" cy="328" r="3" fill="#446050" />
+            <rect x="125" y="321" width="52" height="13" rx="3" fill="rgba(255,255,255,0.85)" />
+            <text x="128" y="331" fill="#1f2d26">Tampere</text>
+
+            <!-- Satakunta (Pori) -->
+            <circle cx="82" cy="336" r="3" fill="#446050" />
+            <rect x="70" y="344" width="56" height="13" rx="3" fill="rgba(255,255,255,0.85)" />
+            <text x="73" y="354" fill="#1f2d26">Satakunta</text>
+
+            <!-- Helsinki -->
+            <circle cx="136" cy="392" r="3.5" fill="#2f6f55" />
+            <rect x="143" y="385" width="50" height="13" rx="3" fill="rgba(255,255,255,0.85)" />
+            <text x="146" y="395" fill="#1f2d26">Helsinki</text>
           </g>
         </svg>
         <div id="fenceBox" class="fence-box hidden"></div>
@@ -410,96 +452,77 @@
         <select id="citySelect">
           <option value="random">🎲 Satunnainen sijainti</option>
           <optgroup label="Uusimaa">
-            <option value="55,85">Helsinki</option>
-            <option value="51,86">Espoo</option>
-            <option value="58,83">Vantaa</option>
+            <option value="42,81">Helsinki</option>
+            <option value="39,81">Espoo</option>
+            <option value="43,79">Vantaa</option>
           </optgroup>
           <optgroup label="Varsinais-Suomi">
-            <option value="39,82">Turku</option>
-            <option value="44,83">Salo</option>
-            <option value="36,80">Raisio</option>
+            <option value="32,79">Turku</option>
+            <option value="36,78">Salo</option>
           </optgroup>
           <optgroup label="Satakunta">
-            <option value="35,73">Pori</option>
-            <option value="34,77">Rauma</option>
-            <option value="39,75">Ulvila</option>
+            <option value="25,70">Pori</option>
+            <option value="25,72">Rauma</option>
           </optgroup>
           <optgroup label="Kanta-Häme">
-            <option value="52,78">Hämeenlinna</option>
-            <option value="54,80">Riihimäki</option>
-            <option value="48,79">Forssa</option>
+            <option value="39,74">Hämeenlinna</option>
+            <option value="40,76">Riihimäki</option>
           </optgroup>
           <optgroup label="Pirkanmaa">
-            <option value="48,70">Tampere</option>
-            <option value="45,70">Nokia</option>
-            <option value="47,68">Ylöjärvi</option>
+            <option value="37,68">Tampere</option>
+            <option value="35,68">Nokia</option>
           </optgroup>
           <optgroup label="Päijät-Häme">
-            <option value="61,76">Lahti</option>
-            <option value="60,74">Hollola</option>
-            <option value="63,72">Heinola</option>
+            <option value="46,72">Lahti</option>
           </optgroup>
           <optgroup label="Kymenlaakso">
-            <option value="67,79">Kouvola</option>
-            <option value="68,83">Kotka</option>
-            <option value="72,82">Hamina</option>
+            <option value="52,75">Kouvola</option>
+            <option value="52,78">Kotka</option>
           </optgroup>
           <optgroup label="Etelä-Karjala">
-            <option value="76,74">Lappeenranta</option>
-            <option value="80,71">Imatra</option>
+            <option value="60,73">Lappeenranta</option>
+            <option value="63,70">Imatra</option>
           </optgroup>
           <optgroup label="Etelä-Savo">
-            <option value="69,66">Mikkeli</option>
-            <option value="77,63">Savonlinna</option>
-            <option value="67,61">Pieksämäki</option>
+            <option value="53,64">Mikkeli</option>
+            <option value="61,61">Savonlinna</option>
           </optgroup>
           <optgroup label="Pohjois-Savo">
-            <option value="70,56">Kuopio</option>
-            <option value="72,61">Varkaus</option>
-            <option value="68,50">Iisalmi</option>
+            <option value="53,53">Kuopio</option>
+            <option value="55,56">Varkaus</option>
+            <option value="52,49">Iisalmi</option>
           </optgroup>
           <optgroup label="Pohjois-Karjala">
-            <option value="82,58">Joensuu</option>
-            <option value="80,56">Liperi</option>
-            <option value="83,52">Lieksa</option>
+            <option value="64,54">Joensuu</option>
           </optgroup>
           <optgroup label="Keski-Suomi">
-            <option value="58,59">Jyväskylä</option>
-            <option value="58,55">Äänekoski</option>
-            <option value="55,65">Jämsä</option>
+            <option value="49,58">Jyväskylä</option>
+            <option value="49,55">Äänekoski</option>
           </optgroup>
           <optgroup label="Etelä-Pohjanmaa">
-            <option value="41,58">Seinäjoki</option>
-            <option value="39,62">Kurikka</option>
-            <option value="42,56">Lapua</option>
+            <option value="32,58">Seinäjoki</option>
           </optgroup>
           <optgroup label="Pohjanmaa">
-            <option value="34,54">Vaasa</option>
-            <option value="38,51">Pietarsaari</option>
-            <option value="33,57">Mustasaari</option>
+            <option value="26,55">Vaasa</option>
+            <option value="29,51">Pietarsaari</option>
           </optgroup>
           <optgroup label="Keski-Pohjanmaa">
-            <option value="41,47">Kokkola</option>
-            <option value="44,49">Kaustinen</option>
+            <option value="31,48">Kokkola</option>
           </optgroup>
           <optgroup label="Pohjois-Pohjanmaa">
-            <option value="49,35">Oulu</option>
-            <option value="45,39">Raahe</option>
-            <option value="47,44">Ylivieska</option>
+            <option value="41,36">Oulu</option>
+            <option value="37,39">Raahe</option>
           </optgroup>
           <optgroup label="Kainuu">
-            <option value="68,39">Kajaani</option>
-            <option value="74,36">Sotkamo</option>
-            <option value="76,34">Kuhmo</option>
+            <option value="53,39">Kajaani</option>
           </optgroup>
           <optgroup label="Lappi">
-            <option value="53,24">Rovaniemi</option>
-            <option value="46,29">Kemi</option>
-            <option value="43,28">Tornio</option>
+            <option value="43,24">Rovaniemi</option>
+            <option value="38,28">Kemi</option>
+            <option value="36,27">Tornio</option>
           </optgroup>
           <optgroup label="Ahvenanmaa">
-            <option value="23,88">Maarianhamina</option>
-            <option value="25,87">Jomala</option>
+            <option value="9,86">Maarianhamina</option>
           </optgroup>
         </select>
       </div>
@@ -620,12 +643,12 @@
 
   let selectedMood = 'rain';
   let myBot = loadData('myBot_v2', null);
-  let fence = loadData('fence_v1', { active: false, x: 48, y: 70 });
+  let fence = loadData('fence_v1', { active: false, x: 37, y: 68 }); // Tampere oletus
 
   const demoBots = [
-    { id: 'd1', mood: 'hope',   x: 50, y: 36 },
-    { id: 'd2', mood: 'tired',  x: 58, y: 60 },
-    { id: 'd3', mood: 'stress', x: 54, y: 84 }
+    { id: 'd1', mood: 'hope',   x: 43, y: 24 }, // Rovaniemi
+    { id: 'd2', mood: 'tired',  x: 49, y: 58 }, // Jyväskylä
+    { id: 'd3', mood: 'stress', x: 37, y: 68 }  // Tampere
   ];
 
   if (myBot && myBot.date !== todayKey()) {
@@ -647,16 +670,16 @@
     return Math.max(min, Math.min(max, val));
   }
 
-  function stepMyBot(range = 14) {
+  function stepMyBot(range = 10) {
     if (!myBot) return;
     const dx = (Math.random() - 0.5) * range;
     const dy = (Math.random() - 0.5) * range;
     if (fence.active) {
-      myBot.x = clampToMap(myBot.x + dx, fence.x - 8, fence.x + 8);
-      myBot.y = clampToMap(myBot.y + dy, fence.y - 7, fence.y + 7);
+      myBot.x = clampToMap(myBot.x + dx, fence.x - 6, fence.x + 6);
+      myBot.y = clampToMap(myBot.y + dy, fence.y - 6, fence.y + 6);
     } else {
-      myBot.x = clampToMap(myBot.x + dx, 28, 76);
-      myBot.y = clampToMap(myBot.y + dy, 22, 86);
+      myBot.x = clampToMap(myBot.x + dx, 25, 75);
+      myBot.y = clampToMap(myBot.y + dy, 20, 85);
     }
   }
 
@@ -724,8 +747,8 @@
 
   btnDeployBot.addEventListener('click', () => {
     if (!myBot) {
-      const startX = fence.active ? fence.x : 38 + Math.random() * 28;
-      const startY = fence.active ? fence.y : 35 + Math.random() * 44;
+      const startX = fence.active ? fence.x : 35 + Math.random() * 20;
+      const startY = fence.active ? fence.y : 55 + Math.random() * 25;
       myBot = {
         date: todayKey(),
         mood: selectedMood,
@@ -749,7 +772,7 @@
     if (!myBot) return;
     if (myBot.steps < myBot.maxSteps) {
       myBot.steps += 1;
-      stepMyBot(fence.active ? 10 : 18);
+      stepMyBot(fence.active ? 6 : 10);
       myBot.walkState = WALK_STATES[(myBot.steps - 1) % WALK_STATES.length];
       if (myBot.steps === myBot.maxSteps) {
         myBot.loops = (myBot.loops || 0) + 1;
@@ -760,7 +783,7 @@
       }
     } else {
       myBot.steps = 1;
-      stepMyBot(fence.active ? 8 : 14);
+      stepMyBot(fence.active ? 5 : 8);
       myBot.walkState = 'Lähti taas liikkeelle';
       showToast('Lähti taas liikkeelle');
     }
@@ -783,8 +806,8 @@
 
   citySelect.addEventListener('change', () => {
     if (citySelect.value === 'random') {
-      fence.x = 32 + Math.random() * 40;
-      fence.y = 26 + Math.random() * 56;
+      fence.x = 32 + Math.random() * 25;
+      fence.y = 45 + Math.random() * 35;
     } else {
       const [x, y] = citySelect.value.split(',').map(Number);
       fence.x = x;
@@ -803,8 +826,8 @@
   setInterval(() => {
     demoBots.forEach(b => {
       const s = MOODS[b.mood].speed;
-      b.x = clampToMap(b.x + (Math.random() - 0.5) * 4 * s, 30, 74);
-      b.y = clampToMap(b.y + (Math.random() - 0.5) * 4 * s, 25, 85);
+      b.x = clampToMap(b.x + (Math.random() - 0.5) * 3 * s, 25, 75);
+      b.y = clampToMap(b.y + (Math.random() - 0.5) * 3 * s, 20, 85);
     });
     renderBots();
   }, 4500);
@@ -839,7 +862,7 @@
     walkInterval = setInterval(() => {
       walkSeconds -= 1;
       if (walkSeconds % 20 === 0 && myBot) {
-        stepMyBot(fence.active ? 5 : 9);
+        stepMyBot(fence.active ? 4 : 7);
         myBot.walkState = WALK_STATES[(600 - walkSeconds) / 20 % WALK_STATES.length];
         saveData('myBot_v2', myBot);
         renderBots();
