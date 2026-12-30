@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rauhoitu ja liiku hetki • Liikutaan yhdessä</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #1f2d26;
+      --muted: #5a6d63;
+      --primary: #2f6f55;
+      --primary-soft: #e3efe9;
+      --cold: #25638f;
+      --cold-soft: #e4f1f8;
+      --border: #d8e2dc;
+      --accent: #d97706;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(24, 48, 36, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .card p.small {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    button.btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button.btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-cold {
+      background: var(--cold);
+      color: #fff;
+      margin-top: 10px;
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c3dacd;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .timer-display {
+      font-size: 2.8rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 12px 0;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row > button {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 440px;
+      margin: 10px auto;
+      user-select: none;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .fence-box {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+      border: 2.5px dashed var(--accent);
+      background: rgba(217, 119, 6, 0.12);
+      border-radius: 14px;
+      pointer-events: none;
+      transition: left 0.4s ease, top 0.4s ease;
+    }
+
+    .bot {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      margin-left: -18px;
+      margin-top: -18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: #fff;
+      border: 2px solid var(--primary);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      transition: left 0.7s ease, top 0.7s ease;
+      cursor: pointer;
+    }
+
+    .bot.mine {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25), 0 4px 10px rgba(0, 0, 0, 0.18);
+      z-index: 5;
+    }
+
+    .bot-tag {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.92rem;
+      color: var(--text);
+      font-family: inherit;
+      margin-top: 6px;
+    }
+
+    .plan-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .plan-item:last-child {
+      border-bottom: none;
+    }
+
+    .plan-item label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .plan-item input[type="checkbox"]:checked + span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .stat-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .stat-badge.cold {
+      background: var(--cold-soft);
+      color: var(--cold);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2d26;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      z-index: 100;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Rauhoitu ja liiku hetki</h1>
+  <p>Liikutaan yhdessä • Kevyt ja yksityinen demo</p>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="map">🗺️ Kartta</button>
+    <button class="tab-btn" data-tab="walk">🚶 Kävely</button>
+    <button class="tab-btn" data-tab="sauna">🧖 Löylyt</button>
+    <button class="tab-btn" data-tab="plan">📝 Päivä</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-map" class="panel active">
+    <div class="card">
+      <h2>Yhteinen olo-kartta</h2>
+      <p class="small">Kartalla liikkuvat hahmot eivät ole oikeita ihmisiä, vaan käyttäjien oman fiiliksen mukaan liikkeelle laittamia botteja.</p>
+
+      <div class="map-wrap" id="mapWrap">
+        <svg class="map-svg" viewBox="0 0 300 420" aria-label="Suomen kartta">
+          <path d="M165,18 L184,48 L192,76 L216,105 L226,142 L238,180 L256,225 L248,266 L236,304 L214,344 L178,376 L142,386 L108,370 L94,330 L84,284 L74,242 L86,204 L106,172 L96,136 L112,96 L136,56 Z"
+                fill="#dcebe2" stroke="#7ea892" stroke-width="3" stroke-linejoin="round" />
+          <g fill="#5a6d63" font-size="11" font-family="sans-serif">
+            <circle cx="148" cy="148" r="3" /><text x="155" y="152">Oulu</text>
+            <circle cx="176" cy="248" r="3" /><text x="183" y="252">Jyväskylä</text>
+            <circle cx="146" cy="296" r="3" /><text x="153" y="300">Tampere</text>
+            <circle cx="114" cy="306" r="3" /><text x="121" y="319">Satakunta</text>
+            <circle cx="164" cy="358" r="3" /><text x="171" y="362">Helsinki</text>
+          </g>
+        </svg>
+        <div id="fenceBox" class="fence-box hidden"></div>
+        <div id="botsLayer"></div>
+      </div>
+
+      <h3 style="margin:12px 0 4px; font-size:0.95rem;">Valitse oman bottisi tunnetila (1 botti / päivä)</h3>
+      <p class="small">Voit vaihtaa oman bottisi fiilistä vapaasti päivän mittaan.</p>
+      <div class="chip-row" id="moodRow">
+        <button class="chip active" data-mood="rain">🌧️ Raskas olo</button>
+        <button class="chip" data-mood="stress">⚡ Ahdistus / stressi</button>
+        <button class="chip" data-mood="tired">😮‍💨 Väsymys</button>
+        <button class="chip" data-mood="hope">🌿 Toivo / parempi hetki</button>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button id="btnDeployBot" class="btn btn-primary">Laita oma botti kartalle</button>
+        <button id="btnNudgeBot" class="btn btn-soft" disabled>Houkuttele (0 / 4)</button>
+      </div>
+      <p id="botStatus" class="small" style="margin-top:8px;"></p>
+      <span class="stat-badge" id="loopBadge">Lenkkikierroksia tänään: 0</span>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0;">🚧 Oma aitaus</h2>
+        <button id="btnToggleFence" class="btn btn-outline" style="width:auto; padding:6px 12px; font-size:0.82rem;">Ota käyttöön</button>
+      </div>
+      <p class="small">Aitauksen voi asettaa vain maakuntien suurimpien kaupunkien kohdalle tai satunnaisesti. Oikeaa sijaintiasi ei käytetä eikä näytetä.</p>
+
+      <div id="fenceControls" class="hidden" style="margin-top:8px;">
+        <label for="citySelect" style="font-size:0.85rem; font-weight:600;">Valitse kaupunki (maakuntien 2–3 suurinta):</label>
+        <select id="citySelect">
+          <option value="random">🎲 Satunnainen sijainti</option>
+          <optgroup label="Uusimaa">
+            <option value="55,85">Helsinki</option>
+            <option value="51,86">Espoo</option>
+            <option value="58,83">Vantaa</option>
+          </optgroup>
+          <optgroup label="Varsinais-Suomi">
+            <option value="39,82">Turku</option>
+            <option value="44,83">Salo</option>
+            <option value="36,80">Raisio</option>
+          </optgroup>
+          <optgroup label="Satakunta">
+            <option value="35,73">Pori</option>
+            <option value="34,77">Rauma</option>
+            <option value="39,75">Ulvila</option>
+          </optgroup>
+          <optgroup label="Kanta-Häme">
+            <option value="52,78">Hämeenlinna</option>
+            <option value="54,80">Riihimäki</option>
+            <option value="48,79">Forssa</option>
+          </optgroup>
+          <optgroup label="Pirkanmaa">
+            <option value="48,70">Tampere</option>
+            <option value="45,70">Nokia</option>
+            <option value="47,68">Ylöjärvi</option>
+          </optgroup>
+          <optgroup label="Päijät-Häme">
+            <option value="61,76">Lahti</option>
+            <option value="60,74">Hollola</option>
+            <option value="63,72">Heinola</option>
+          </optgroup>
+          <optgroup label="Kymenlaakso">
+            <option value="67,79">Kouvola</option>
+            <option value="68,83">Kotka</option>
+            <option value="72,82">Hamina</option>
+          </optgroup>
+          <optgroup label="Etelä-Karjala">
+            <option value="76,74">Lappeenranta</option>
+            <option value="80,71">Imatra</option>
+          </optgroup>
+          <optgroup label="Etelä-Savo">
+            <option value="69,66">Mikkeli</option>
+            <option value="77,63">Savonlinna</option>
+            <option value="67,61">Pieksämäki</option>
+          </optgroup>
+          <optgroup label="Pohjois-Savo">
+            <option value="70,56">Kuopio</option>
+            <option value="72,61">Varkaus</option>
+            <option value="68,50">Iisalmi</option>
+          </optgroup>
+          <optgroup label="Pohjois-Karjala">
+            <option value="82,58">Joensuu</option>
+            <option value="80,56">Liperi</option>
+            <option value="83,52">Lieksa</option>
+          </optgroup>
+          <optgroup label="Keski-Suomi">
+            <option value="58,59">Jyväskylä</option>
+            <option value="58,55">Äänekoski</option>
+            <option value="55,65">Jämsä</option>
+          </optgroup>
+          <optgroup label="Etelä-Pohjanmaa">
+            <option value="41,58">Seinäjoki</option>
+            <option value="39,62">Kurikka</option>
+            <option value="42,56">Lapua</option>
+          </optgroup>
+          <optgroup label="Pohjanmaa">
+            <option value="34,54">Vaasa</option>
+            <option value="38,51">Pietarsaari</option>
+            <option value="33,57">Mustasaari</option>
+          </optgroup>
+          <optgroup label="Keski-Pohjanmaa">
+            <option value="41,47">Kokkola</option>
+            <option value="44,49">Kaustinen</option>
+          </optgroup>
+          <optgroup label="Pohjois-Pohjanmaa">
+            <option value="49,35">Oulu</option>
+            <option value="45,39">Raahe</option>
+            <option value="47,44">Ylivieska</option>
+          </optgroup>
+          <optgroup label="Kainuu">
+            <option value="68,39">Kajaani</option>
+            <option value="74,36">Sotkamo</option>
+            <option value="76,34">Kuhmo</option>
+          </optgroup>
+          <optgroup label="Lappi">
+            <option value="53,24">Rovaniemi</option>
+            <option value="46,29">Kemi</option>
+            <option value="43,28">Tornio</option>
+          </optgroup>
+          <optgroup label="Ahvenanmaa">
+            <option value="23,88">Maarianhamina</option>
+            <option value="25,87">Jomala</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-walk" class="panel">
+    <div class="card">
+      <h2>🚶 10 minuutin kävelyhetki</h2>
+      <p class="small">Pieni kierros ulkona tai sisällä auttaa laskemaan kierroksia. Vauhdilla ei ole väliä.</p>
+      <div id="walkTimer" class="timer-display">10:00</div>
+      <div class="row">
+        <button id="btnWalkStart" class="btn btn-primary">Aloita 10 min</button>
+        <button id="btnWalkReset" class="btn btn-outline">Alusta</button>
+      </div>
+      <div class="stat-badge" id="walkCountBadge">Tehtyjä kävelyhetkiä: 0</div>
+    </div>
+  </section>
+
+  <section id="tab-sauna" class="panel">
+    <div class="card">
+      <h2>🧖 Sauna & kylmä hetki</h2>
+      <button id="btnSaunaToggle" class="btn btn-primary">Aloita saunahetki</button>
+      <button id="btnColdMoment" class="btn btn-cold">Kylmä rauhoittaa</button>
+      <p class="small">Kylmä suihku tai kylmä allas auttaa kehoa ja mieltä pysähtymään hetkeksi. Pieni hetki riittää.</p>
+      <div>
+        <span class="stat-badge" id="saunaCountBadge">Saunahetkiä: 0</span>
+        <span class="stat-badge cold" id="coldCountBadge">Kylmiä hetkiä: 0</span>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+      <h3 style="margin:0 0 6px; font-size:0.95rem;">Mikä olo on saunan tai kylmän jälkeen?</h3>
+      <div class="chip-row" id="afterFeelRow">
+        <button class="chip" data-feel="Rauhallisempi">😌 Rauhallisempi</button>
+        <button class="chip" data-feel="Kevyempi">🌿 Kevyempi</button>
+        <button class="chip" data-feel="Edelleen raskas">🌧️ Edelleen raskas</button>
+        <button class="chip" data-feel="Väsynyt mutta ok">😮‍💨 Väsynyt mutta ok</button>
+      </div>
+      <p id="afterFeelFeedback" class="small" style="margin-top:8px;"></p>
+    </div>
+
+    <div class="card">
+      <h2>🤝 Yhteisön läsnäolo</h2>
+      <p class="small">Pelkkä paikallaolo riittää. Napin painallus tallentuu nyt vain omaan selaimeen.</p>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-soft presence-btn" data-msg="Olen täällä 👋">Olen täällä 👋</button>
+        <button class="btn btn-soft presence-btn" data-msg="Hengähdän hetken 🌿">Hengähdän hetken 🌿</button>
+      </div>
+      <p id="presenceLog" class="small" style="margin-top:10px;"></p>
+    </div>
+  </section>
+
+  <section id="tab-plan" class="panel">
+    <div class="card">
+      <h2>📝 Päivän pieni suunnitelma</h2>
+      <p class="small">Yksi tai kaksi pientä asiaa riittää.</p>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <input type="text" id="planInput" placeholder="Esim. 10 min kävely, kuppi teetä..." />
+        <button id="btnAddPlan" class="btn btn-primary" style="width:auto; padding:0 18px;">Lisää</button>
+      </div>
+      <div id="planList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  function loadData(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveData(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {}
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  const MOODS = {
+    rain:   { emoji: '🌧️', label: 'Raskas olo', speed: 1 },
+    stress: { emoji: '⚡', label: 'Ahdistus / stressi', speed: 3 },
+    tired:  { emoji: '😮‍💨', label: 'Väsymys', speed: 0.5 },
+    hope:   { emoji: '🌿', label: 'Toivo / parempi hetki', speed: 1.5 }
+  };
+
+  const WALK_STATES = [
+    'Nuuskii tienvartta',
+    'Pysähtyi penkalle',
+    'Lähti taas liikkeelle',
+    'Haistelee tuulta'
+  ];
+
+  let selectedMood = 'rain';
+  let myBot = loadData('myBot_v2', null);
+  let fence = loadData('fence_v1', { active: false, x: 48, y: 70 });
+
+  const demoBots = [
+    { id: 'd1', mood: 'hope',   x: 50, y: 36 },
+    { id: 'd2', mood: 'tired',  x: 58, y: 60 },
+    { id: 'd3', mood: 'stress', x: 54, y: 84 }
+  ];
+
+  if (myBot && myBot.date !== todayKey()) {
+    myBot = null;
+    saveData('myBot_v2', null);
+  }
+
+  const botsLayer = document.getElementById('botsLayer');
+  const fenceBox = document.getElementById('fenceBox');
+  const btnDeployBot = document.getElementById('btnDeployBot');
+  const btnNudgeBot = document.getElementById('btnNudgeBot');
+  const botStatus = document.getElementById('botStatus');
+  const loopBadge = document.getElementById('loopBadge');
+  const btnToggleFence = document.getElementById('btnToggleFence');
+  const fenceControls = document.getElementById('fenceControls');
+  const citySelect = document.getElementById('citySelect');
+
+  function clampToMap(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function stepMyBot(range = 14) {
+    if (!myBot) return;
+    const dx = (Math.random() - 0.5) * range;
+    const dy = (Math.random() - 0.5) * range;
+    if (fence.active) {
+      myBot.x = clampToMap(myBot.x + dx, fence.x - 8, fence.x + 8);
+      myBot.y = clampToMap(myBot.y + dy, fence.y - 7, fence.y + 7);
+    } else {
+      myBot.x = clampToMap(myBot.x + dx, 28, 76);
+      myBot.y = clampToMap(myBot.y + dy, 22, 86);
+    }
+  }
+
+  function renderFence() {
+    fenceBox.style.left = fence.x + '%';
+    fenceBox.style.top = fence.y + '%';
+    fenceBox.classList.toggle('hidden', !fence.active);
+    fenceControls.classList.toggle('hidden', !fence.active);
+    btnToggleFence.textContent = fence.active ? 'Poista aitaus' : 'Ota käyttöön';
+  }
+
+  function renderBots() {
+    botsLayer.innerHTML = '';
+    const list = myBot ? [...demoBots, { ...myBot, id: 'mine', isMine: true }] : demoBots;
+
+    list.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'bot' + (b.isMine ? ' mine' : '');
+      el.style.left = b.x + '%';
+      el.style.top = b.y + '%';
+      el.textContent = MOODS[b.mood].emoji;
+      if (b.isMine) {
+        const tag = document.createElement('span');
+        tag.className = 'bot-tag';
+        tag.textContent = 'Oma';
+        el.appendChild(tag);
+      }
+      el.title = MOODS[b.mood].label;
+      el.addEventListener('click', () => {
+        const extra = b.isMine && myBot?.walkState ? ` • ${myBot.walkState}` : '';
+        showToast((b.isMine ? 'Oma bottisi: ' : 'Botti: ') + MOODS[b.mood].label + extra);
+      });
+      botsLayer.appendChild(el);
+    });
+
+    if (myBot) {
+      btnDeployBot.textContent = 'Vaihda oman botin fiilis';
+      btnNudgeBot.disabled = false;
+      btnNudgeBot.textContent = `Houkuttele (${myBot.steps} / ${myBot.maxSteps})`;
+      botStatus.textContent = `${MOODS[myBot.mood].label} • ${myBot.walkState || 'Valmiina pienelle lenkille'}.`;
+      loopBadge.textContent = `Lenkkikierroksia tänään: ${myBot.loops || 0}`;
+    } else {
+      btnDeployBot.textContent = 'Laita oma botti kartalle';
+      btnNudgeBot.disabled = true;
+      btnNudgeBot.textContent = 'Houkuttele (0 / 4)';
+      botStatus.textContent = 'Tänään ei ole vielä omaa bottia kartalla (1 botti / päivä).';
+      loopBadge.textContent = 'Lenkkikierroksia tänään: 0';
+    }
+  }
+
+  document.querySelectorAll('#moodRow .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#moodRow .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedMood = chip.dataset.mood;
+
+      if (myBot) {
+        myBot.mood = selectedMood;
+        saveData('myBot_v2', myBot);
+        renderBots();
+        showToast('Oman botin fiilis päivitetty: ' + MOODS[selectedMood].label);
+      }
+    });
+  });
+
+  btnDeployBot.addEventListener('click', () => {
+    if (!myBot) {
+      const startX = fence.active ? fence.x : 38 + Math.random() * 28;
+      const startY = fence.active ? fence.y : 35 + Math.random() * 44;
+      myBot = {
+        date: todayKey(),
+        mood: selectedMood,
+        steps: 0,
+        maxSteps: 4,
+        loops: 0,
+        walkState: 'Lähti ovesta ulos',
+        x: startX,
+        y: startY
+      };
+      showToast('Päivän botti laitettu kartalle!');
+    } else {
+      myBot.mood = selectedMood;
+      showToast('Oman botin fiilis vaihdettu: ' + MOODS[selectedMood].label);
+    }
+    saveData('myBot_v2', myBot);
+    renderBots();
+  });
+
+  btnNudgeBot.addEventListener('click', () => {
+    if (!myBot) return;
+    if (myBot.steps < myBot.maxSteps) {
+      myBot.steps += 1;
+      stepMyBot(fence.active ? 10 : 18);
+      myBot.walkState = WALK_STATES[(myBot.steps - 1) % WALK_STATES.length];
+      if (myBot.steps === myBot.maxSteps) {
+        myBot.loops = (myBot.loops || 0) + 1;
+        myBot.walkState = 'Kierros valmis – takaisin kotiin';
+        showToast('Kierros valmis – takaisin kotiin 🌿');
+      } else {
+        showToast(myBot.walkState);
+      }
+    } else {
+      myBot.steps = 1;
+      stepMyBot(fence.active ? 8 : 14);
+      myBot.walkState = 'Lähti taas liikkeelle';
+      showToast('Lähti taas liikkeelle');
+    }
+    saveData('myBot_v2', myBot);
+    renderBots();
+  });
+
+  btnToggleFence.addEventListener('click', () => {
+    fence.active = !fence.active;
+    if (fence.active && myBot) {
+      myBot.x = fence.x;
+      myBot.y = fence.y;
+      saveData('myBot_v2', myBot);
+    }
+    saveData('fence_v1', fence);
+    renderFence();
+    renderBots();
+    showToast(fence.active ? 'Aitaus käytössä.' : 'Aitaus poistettu.');
+  });
+
+  citySelect.addEventListener('change', () => {
+    if (citySelect.value === 'random') {
+      fence.x = 32 + Math.random() * 40;
+      fence.y = 26 + Math.random() * 56;
+    } else {
+      const [x, y] = citySelect.value.split(',').map(Number);
+      fence.x = x;
+      fence.y = y;
+    }
+    if (myBot && fence.active) {
+      myBot.x = fence.x;
+      myBot.y = fence.y;
+      saveData('myBot_v2', myBot);
+    }
+    saveData('fence_v1', fence);
+    renderFence();
+    renderBots();
+  });
+
+  setInterval(() => {
+    demoBots.forEach(b => {
+      const s = MOODS[b.mood].speed;
+      b.x = clampToMap(b.x + (Math.random() - 0.5) * 4 * s, 30, 74);
+      b.y = clampToMap(b.y + (Math.random() - 0.5) * 4 * s, 25, 85);
+    });
+    renderBots();
+  }, 4500);
+
+  renderFence();
+  renderBots();
+
+  let walkSeconds = 600;
+  let walkInterval = null;
+  let walkCount = loadData('walkCount_v1', 0);
+
+  const walkTimerEl = document.getElementById('walkTimer');
+  const btnWalkStart = document.getElementById('btnWalkStart');
+  const btnWalkReset = document.getElementById('btnWalkReset');
+  const walkCountBadge = document.getElementById('walkCountBadge');
+
+  function updateWalkUI() {
+    const m = String(Math.floor(walkSeconds / 60)).padStart(2, '0');
+    const s = String(walkSeconds % 60).padStart(2, '0');
+    walkTimerEl.textContent = `${m}:${s}`;
+    walkCountBadge.textContent = `Tehtyjä kävelyhetkiä: ${walkCount}`;
+  }
+
+  btnWalkStart.addEventListener('click', () => {
+    if (walkInterval) {
+      clearInterval(walkInterval);
+      walkInterval = null;
+      btnWalkStart.textContent = 'Jatka kävelyä';
+      return;
+    }
+    btnWalkStart.textContent = 'Tauko';
+    walkInterval = setInterval(() => {
+      walkSeconds -= 1;
+      if (walkSeconds % 20 === 0 && myBot) {
+        stepMyBot(fence.active ? 5 : 9);
+        myBot.walkState = WALK_STATES[(600 - walkSeconds) / 20 % WALK_STATES.length];
+        saveData('myBot_v2', myBot);
+        renderBots();
+      }
+      if (walkSeconds <= 0) {
+        clearInterval(walkInterval);
+        walkInterval = null;
+        walkSeconds = 600;
+        walkCount += 1;
+        saveData('walkCount_v1', walkCount);
+        if (myBot) {
+          myBot.loops = (myBot.loops || 0) + 1;
+          myBot.walkState = 'Kierros valmis – takaisin kotiin';
+          saveData('myBot_v2', myBot);
+          renderBots();
+        }
+        btnWalkStart.textContent = 'Aloita 10 min';
+        showToast('Hyvä! 10 minuutin kävelyhetki tehty 🌿');
+      }
+      updateWalkUI();
+    }, 1000);
+  });
+
+  btnWalkReset.addEventListener('click', () => {
+    clearInterval(walkInterval);
+    walkInterval = null;
+    walkSeconds = 600;
+    btnWalkStart.textContent = 'Aloita 10 min';
+    updateWalkUI();
+  });
+
+  updateWalkUI();
+
+  let saunaActive = false;
+  let saunaCount = loadData('saunaCount_v1', 0);
+  let coldCount = loadData('coldCount_v1', 0);
+
+  const btnSaunaToggle = document.getElementById('btnSaunaToggle');
+  const btnColdMoment = document.getElementById('btnColdMoment');
+  const saunaCountBadge = document.getElementById('saunaCountBadge');
+  const coldCountBadge = document.getElementById('coldCountBadge');
+  const afterFeelFeedback = document.getElementById('afterFeelFeedback');
+
+  function updateSaunaBadges() {
+    saunaCountBadge.textContent = `Saunahetkiä: ${saunaCount}`;
+    coldCountBadge.textContent = `Kylmiä hetkiä: ${coldCount}`;
+  }
+
+  btnSaunaToggle.addEventListener('click', () => {
+    saunaActive = !saunaActive;
+    if (saunaActive) {
+      btnSaunaToggle.textContent = 'Lopeta saunahetki';
+      showToast('Saunahetki aloitettu. Hengitä rauhassa.');
+    } else {
+      saunaCount += 1;
+      saveData('saunaCount_v1', saunaCount);
+      btnSaunaToggle.textContent = 'Aloita saunahetki';
+      updateSaunaBadges();
+      showToast('Saunahetki kirjattu! Mikä olo jäi?');
+    }
+  });
+
+  btnColdMoment.addEventListener('click', () => {
+    coldCount += 1;
+    saveData('coldCount_v1', coldCount);
+    updateSaunaBadges();
+    showToast('Kylmä hetki kirjattu. Rauha kehoon ❄️');
+  });
+
+  document.querySelectorAll('#afterFeelRow .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#afterFeelRow .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      afterFeelFeedback.textContent = `Olo saunan tai kylmän jälkeen: "${chip.dataset.feel}". Kiitos kun pysähdyit hetkeksi.`;
+    });
+  });
+
+  updateSaunaBadges();
+
+  const presenceLog = document.getElementById('presenceLog');
+  document.querySelectorAll('.presence-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const time = new Date().toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
+      presenceLog.textContent = `Viimeisin merkintäsi klo ${time}: ${btn.dataset.msg}`;
+      showToast(btn.dataset.msg);
+    });
+  });
+
+  let plans = loadData('plans_v1', [
+    { text: '10 min kävely tai pieni hengähdys', done: false },
+    { text: 'Juo lasi vettä', done: false }
+  ]);
+
+  const planList = document.getElementById('planList');
+  const planInput = document.getElementById('planInput');
+  const btnAddPlan = document.getElementById('btnAddPlan');
+
+  function renderPlans() {
+    planList.innerHTML = '';
+    plans.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'plan-item';
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = item.done;
+      cb.addEventListener('change', () => {
+        plans[idx].done = cb.checked;
+        saveData('plans_v1', plans);
+        renderPlans();
+      });
+
+      const span = document.createElement('span');
+      span.textContent = item.text;
+      label.appendChild(cb);
+      label.appendChild(span);
+
+      const del = document.createElement('button');
+      del.className = 'btn btn-outline';
+      del.style.width = 'auto';
+      del.style.padding = '4px 10px';
+      del.style.fontSize = '0.8rem';
+      del.textContent = 'Poista';
+      del.addEventListener('click', () => {
+        plans.splice(idx, 1);
+        saveData('plans_v1', plans);
+        renderPlans();
+      });
+
+      row.appendChild(label);
+      row.appendChild(del);
+      planList.appendChild(row);
+    });
+  }
+
+  btnAddPlan.addEventListener('click', () => {
+    const val = planInput.value.trim();
+    if (!val) return;
+    plans.push({ text: val, done: false });
+    planInput.value = '';
+    saveData('plans_v1', plans);
+    renderPlans();
+  });
+
+  renderPlans();
+</script>
+</body>
+</html>
